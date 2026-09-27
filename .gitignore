@@ -1,0 +1,49 @@
+# Terraform working directory
+.terraform/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# Terraform variable files - may contain secrets
+*.tfvars
+*.tfvars.json
+
+# Keep the safe example file
+!terraform.tfvars.example
+
+# Terraform plan files
+*.tfplan
+tfplan
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Sensitive keys and certificates
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Environment/secrets
+.env
+.env.*
+*.secret
+secrets.*
+
+# Azure CLI / credentials
+.azure/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

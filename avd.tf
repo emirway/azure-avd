@@ -17,7 +17,7 @@ resource "azurerm_virtual_desktop_host_pool" "avd" {
 
   preferred_app_group_type = "Desktop"
 
-  maximum_sessions_allowed = 3
+  maximum_sessions_allowed = 8
 
   start_vm_on_connect = true
 

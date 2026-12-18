@@ -55,7 +55,7 @@ variable "pools" {
   type = map(object({
     group_object_id = string
     host_count      = number
-    vm_size         = optional(string, "Standard_D8as_v5")
+    vm_size         = optional(string, "Standard_D2s_v5")
     max_sessions    = optional(number, 8)
     load_balancer   = optional(string, "BreadthFirst")
   }))

@@ -50,7 +50,7 @@ resource "azurerm_virtual_machine_extension" "entra" {
   type                       = "AADLoginForWindows"
   type_handler_version       = "2.0"
   auto_upgrade_minor_version = true
-  automatic_upgrade_enabled  = true
+  automatic_upgrade_enabled  = false
   tags                       = local.tags
 }
 resource "azurerm_virtual_machine_extension" "registration" {

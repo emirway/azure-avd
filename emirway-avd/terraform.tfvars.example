@@ -1,0 +1,22 @@
+# Subscription and tenant are discovered from your authenticated provider.
+prefix          = "emr"
+environment     = "prod"
+location        = "centralus"
+
+# Use the Object ID (not application/client or tenant ID) of each existing Entra security group.
+pools = {
+  disp = {
+    group_object_id = "YOUR-DISPATCH-GROUP-OBJECT-ID"
+    host_count      = 1
+  }
+}
+# admin_group_object_id = "YOUR-ADMIN-GROUP-OBJECT-ID"
+# Set admin_password using TF_VAR_admin_password environment variable.
+sso_enabled            = true
+allow_clipboard        = false
+allow_printers         = false
+create_profile_storage = false
+enable_fslogix         = false
+enable_autoscale       = false
+# profile_storage_name = "emrprofiles<unique>"
+# avd_service_principal_object_id = "YOUR-AVD-ENTERPRISE-APP-OBJECT-ID"

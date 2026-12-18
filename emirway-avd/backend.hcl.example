@@ -1,0 +1,7 @@
+resource_group_name = "rg-emr-tfstate"
+storage_account_name = "YOURUNIQUESTATEACCOUNT"
+container_name = "tfstate"
+key = "avd/prod.tfstate"
+use_azuread_auth = true
+subscription_id = "YOUR-SUBSCRIPTION-ID"
+tenant_id = "YOUR-TENANT-ID"

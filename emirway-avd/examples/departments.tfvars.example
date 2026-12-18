@@ -1,0 +1,26 @@
+# Copy the pools block into your terraform.tfvars after replacing Object IDs.
+pools = {
+  disp = {
+    group_object_id = "YOUR-DISPATCH-GROUP-OBJECT-ID"
+    host_count      = 1
+    max_sessions    = 8
+  }
+  acct = {
+    group_object_id = "YOUR-ACCOUNTING-GROUP-OBJECT-ID"
+    host_count      = 1
+    vm_size         = "Standard_D4as_v5"
+    max_sessions    = 4
+  }
+  safety = {
+    group_object_id = "YOUR-SAFETY-GROUP-OBJECT-ID"
+    host_count      = 1
+    vm_size         = "Standard_D4as_v5"
+    max_sessions    = 4
+  }
+  fleet = {
+    group_object_id = "YOUR-FLEET-GROUP-OBJECT-ID"
+    host_count      = 1
+    vm_size         = "Standard_D4as_v5"
+    max_sessions    = 4
+  }
+}

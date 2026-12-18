@@ -1,0 +1,25 @@
+$ErrorActionPreference = 'Stop'
+$path = '${unc}'
+if (-not (Get-Service frxsvc -ErrorAction SilentlyContinue)) {
+    throw 'FSLogix service missing. Install current Microsoft FSLogix before enabling profiles.'
+}
+if (-not (Test-NetConnection -ComputerName ($path.Split('\')[2]) -Port 445 -InformationLevel Quiet)) {
+    throw 'Azure Files SMB endpoint is unreachable.'
+}
+$key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters'
+New-Item -Path $key -Force | Out-Null
+New-ItemProperty -Path $key -Name CloudKerberosTicketRetrievalEnabled -PropertyType DWord -Value 1 -Force | Out-Null
+$creds = 'HKLM:\SOFTWARE\Policies\Microsoft\AzureADAccount'
+New-Item -Path $creds -Force | Out-Null
+New-ItemProperty -Path $creds -Name LoadCredKeyFromProfile -PropertyType DWord -Value 1 -Force | Out-Null
+$profile = 'HKLM:\SOFTWARE\FSLogix\Profiles'
+New-Item -Path $profile -Force | Out-Null
+$settings = @{ Enabled=1; SizeInMBs=${size_mb}; IsDynamic=1; PreventLoginWithFailure=1; PreventLoginWithTempProfile=1 }
+foreach ($setting in $settings.GetEnumerator()) {
+    New-ItemProperty -Path $profile -Name $setting.Key -Value $setting.Value -PropertyType DWord -Force | Out-Null
+}
+New-ItemProperty -Path $profile -Name VHDLocations -Value @($path) -PropertyType MultiString -Force | Out-Null
+New-ItemProperty -Path $profile -Name VolumeType -Value 'VHDX' -PropertyType String -Force | Out-Null
+Set-Service frxsvc -StartupType Automatic
+Start-Service frxsvc
+Write-Output 'FSLogix configured. Restart host and validate user SMB permissions before granting access.'

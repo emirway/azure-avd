@@ -1,0 +1,26 @@
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+if ((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\RDInfraAgent' -Name IsRegistered -ErrorAction SilentlyContinue).IsRegistered -eq 1 -and (Get-Service RDAgentBootLoader -ErrorAction SilentlyContinue)) {
+    Write-Output 'AVD agent already registered.'
+    exit 0
+}
+if (-not ((dsregcmd /status | Out-String) -match 'AzureAdJoined\s*:\s*YES')) { throw 'Device not Entra joined.' }
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$dir = Join-Path $env:TEMP ('avd-' + [Guid]::NewGuid())
+New-Item -Path $dir -ItemType Directory | Out-Null
+try {
+    $agent = Join-Path $dir 'agent.msi'
+    $boot = Join-Path $dir 'boot.msi'
+    Invoke-WebRequest -UseBasicParsing 'https://go.microsoft.com/fwlink/?linkid=2310011' -OutFile $agent
+    Invoke-WebRequest -UseBasicParsing 'https://go.microsoft.com/fwlink/?linkid=2311028' -OutFile $boot
+    foreach ($msi in @($agent,$boot)) {
+        $sig = Get-AuthenticodeSignature $msi
+        if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft Corporation') { throw 'Invalid Microsoft installer signature.' }
+        Unblock-File $msi
+    }
+    $p = Start-Process msiexec.exe -ArgumentList "/i `"$agent`" /quiet /norestart REGISTRATIONTOKEN=${token}" -Wait -PassThru
+    if ($p.ExitCode -notin @(0,3010)) { throw "Agent installation failed: $($p.ExitCode)" }
+    $p = Start-Process msiexec.exe -ArgumentList "/i `"$boot`" /quiet /norestart" -Wait -PassThru
+    if ($p.ExitCode -notin @(0,3010)) { throw "Bootloader installation failed: $($p.ExitCode)" }
+    Write-Output 'AVD installers completed. Verify host availability and restart once.'
+} finally { Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue }
